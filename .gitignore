@@ -27,3 +27,8 @@ package-lock.json
 assignment1/sample-files/*.txt
 
 /generated/prisma
+
+# ===========================================
+# Test coverage
+# ===========================================
+coverage/
