@@ -33,7 +33,7 @@ async function create(req, res) {
 }
 
 // Retrieve all tasks for the authenticated user.
-async function index(req, res) {
+async function index(req, res, next) {
     try {
         const page = Number(req.query.page ?? 1);
         const limit = Number(req.query.limit ?? 10);
@@ -111,11 +111,7 @@ async function index(req, res) {
         });
 
     } catch (error) {
-        console.error("Task retrieval error:", error);
-
-        return res.status(500).json({
-            message: "Internal server error",
-        });
+        next(error);
     }
 }
 
