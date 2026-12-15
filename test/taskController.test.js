@@ -265,3 +265,94 @@ describe("testing task update and delete", () => {
     expect(saveRes.statusCode).toBe(404);
   });
 });
+
+// Testing task sorting functionality
+describe("testing task sorting", () => {
+  beforeAll(async () => {
+    await prisma.task.createMany({
+      data: [
+        {
+          title: "Alpha task",
+          isCompleted: true,
+          createdAt: new Date("2026-01-02T10:00:00Z"),
+          userId: user1.id,
+        },
+        {
+          title: "Zebra task",
+          isCompleted: false,
+          createdAt: new Date("2026-01-01T10:00:00Z"),
+          userId: user1.id,
+        },
+      ],
+    });
+  });
+
+  afterAll(async () => {
+    await prisma.task.deleteMany({
+      where: {
+        userId: user1.id,
+        title: {
+          in: ["Alpha task", "Zebra task"],
+        },
+      },
+    });
+  });
+
+  it.each([
+    ["createdAt", "asc", ["Zebra task", "Alpha task"]],
+    ["createdAt", "desc", ["Alpha task", "Zebra task"]],
+    ["title", "asc", ["Alpha task", "Zebra task"]],
+    ["title", "desc", ["Zebra task", "Alpha task"]],
+    ["isCompleted", "asc", ["Zebra task", "Alpha task"]],
+    ["isCompleted", "desc", ["Alpha task", "Zebra task"]],
+  ])("sorts tasks by %s in %s order", async (
+    sortBy,
+    sortDirection,
+    expectedTitles
+  ) => {
+    const req = httpMocks.createRequest({
+      method: "GET",
+      query: { sortBy, sortDirection },
+    });
+
+    req.user = { id: user1.id };
+
+    const res = httpMocks.createResponse({
+      eventEmitter: EventEmitter,
+    });
+
+    await waitForRouteHandlerCompletion(index, req, res);
+
+    expect(res.statusCode).toBe(200);
+
+    const data = res._getJSONData();
+
+    expect(data.tasks.map((task) => task.title))
+      .toEqual(expectedTitles);
+  });
+
+  it.each([
+    ["invalidField", "asc"],
+    ["createdAt", "invalidDirection"],
+  ])("rejects invalid sorting parameters: %s, %s", async (
+    sortBy,
+    sortDirection
+  ) => {
+    const req = httpMocks.createRequest({
+      method: "GET",
+      query: { sortBy, sortDirection },
+    });
+
+    req.user = { id: user1.id };
+
+    const res = httpMocks.createResponse({
+      eventEmitter: EventEmitter,
+    });
+
+    await waitForRouteHandlerCompletion(index, req, res);
+
+    expect(res.statusCode).toBe(400);
+    expect(res._getJSONData().message)
+      .toBe("Invalid sorting parameters");
+  });
+});

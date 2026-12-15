@@ -37,11 +37,23 @@ async function index(req, res, next) {
     try {
         const page = Number(req.query.page ?? 1);
         const limit = Number(req.query.limit ?? 10);
+        const sortBy = req.query.sortBy ?? "createdAt";
+        const sortDirection = req.query.sortDirection ?? "desc";
 
         if (!Number.isInteger(page) || page < 1 ||
             !Number.isInteger(limit) || limit < 1 || limit > 100) {
             return res.status(400).json({
                 message: "Invalid pagination parameters",
+            });
+        }
+
+        const allowedSortFields = ["title", "createdAt", "isCompleted"];
+        const allowedSortDirections = ["asc", "desc"];
+
+        if (!allowedSortFields.includes(sortBy) ||
+            !allowedSortDirections.includes(sortDirection)) {
+            return res.status(400).json({
+                message: "Invalid sorting parameters",
             });
         }
 
@@ -76,7 +88,7 @@ async function index(req, res, next) {
                 },
             },
             orderBy: {
-                createdAt: "desc",
+                [sortBy]: sortDirection,
             },
         });
 
