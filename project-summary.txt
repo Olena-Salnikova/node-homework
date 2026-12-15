@@ -1,1 +1,26 @@
+Final Project — Node.js Task Management Application
+
+Deployed Backend:
 https://olena-node-homework.onrender.com
+
+Project Overview:
+A REST API for managing personal tasks, built with Node.js, Express, Prisma ORM, and PostgreSQL.
+
+Implemented Features:
+- User registration, login, and logout
+- JWT authentication and password hashing
+- reCAPTCHA verification and CSRF protection
+- Task CRUD operations with user-based access control
+- Task pagination, filtering, and sorting
+- Input validation and error handling
+- Automated testing with Jest and Supertest
+- Cloud deployment using Render and Neon PostgreSQL
+
+Testing:
+The application can be tested using Postman and the provided React frontend.
+- Register or log in.
+- Create tasks.
+- Retrieve tasks.
+- Update task titles and completion status.
+- Delete tasks.
+- Verify pagination, filtering, sorting, and access control.
